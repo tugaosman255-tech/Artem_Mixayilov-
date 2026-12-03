@@ -2,79 +2,540 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>BAKU GAME</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BAKU GAME 3D - BIG RANGE ROVER</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:Arial;color:white;overflow:hidden}
-.screen{display:none;height:100dvh;flex-direction:column} .screen.active{display:flex}
-#home{background:linear-gradient(180deg,#0f2a4a 0%,#1a4a6a 25%,#2a7a8a 45%,#7a9a6a 65%,#e8a54a 85%,#f5c04a 100%);align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center}
-#home h1{font-size:52px;font-weight:900;margin:0} #home .sub{color:#ffd600;font-weight:900;font-size:13px}
-#home label{font-weight:700;font-size:14px;margin-top:6px}
-#home input{width:100%;max-width:330px;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.75);color:white;font-size:16px;text-align:center;outline:none}
-.passRow{width:100%;max-width:330px;display:flex;gap:8px} .passRow input{flex:1} .eye{width:52px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);border-radius:12px;color:white;font-size:18px}
-.rnd{background:#00d0e8;color:#000;border:0;padding:10px 18px;border-radius:10px;font-weight:900;font-size:14px}
-.enter{width:100%;max-width:330px;padding:15px;border:0;border-radius:12px;background:#5a5a5a;color:#333;font-size:18px;font-weight:900} .enter.on{background:#ffd600;color:#000}
-.srvBtn{width:100%;max-width:330px;padding:13px;border:2px solid #ffd600;border-radius:12px;background:rgba(0,0,0,.5);color:#ffd600;font-size:16px;font-weight:900}
-#servers{background:linear-gradient(180deg,#0f2a4a,#1a4a6a 40%,#e8a54a);padding:16px;gap:10px;overflow:auto;align-items:center}
-.box{width:100%;max-width:360px;background:rgba(0,0,0,.65);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.box input{padding:12px;border:0;border-radius:10px;background:#111;color:white;text-align:center;font-size:15px}
-.card{width:100%;max-width:360px;background:rgba(0,0,0,.65);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
-.card .t{flex:1;text-align:left} .card .t b{font-size:16px} .card .t div{font-size:12px;opacity:.8}
-.join{padding:10px 14px;border:0;border-radius:10px;background:#ffd600;font-weight:900}
-.back{padding:12px;border:0;border-radius:10px;background:#333;color:white;font-weight:900;width:100%;max-width:360px}
-#game{position:relative;flex:1} canvas{display:block}
-#hud{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.7);padding:10px;border-radius:12px;z-index:5;font-size:13px}
-#plistBox{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);padding:10px;border-radius:12px;z-index:5;font-size:13px}
-#joy{position:absolute;bottom:20px;right:16px;width:130px;height:130px;background:rgba(255,255,255,.18);border-radius:50%;z-index:6;border:2px solid rgba(255,255,255,.4)}
-#stick{position:absolute;width:56px;height:56px;background:white;border-radius:50%;left:37px;top:37px;box-shadow:0 4px 10px rgba(0,0,0,.5)}
-#exit{position:absolute;bottom:20px;left:16px;z-index:6;padding:12px 16px;border:0;border-radius:12px;background:#ff5252;color:white;font-weight:900}
-#gas{position:absolute;bottom:20px;right:170px;z-index:6;padding:14px 18px;border:0;border-radius:12px;background:#00e676;font-weight:900;font-size:16px}
-#brake{position:absolute;bottom:90px;right:170px;z-index:6;padding:12px 16px;border:0;border-radius:12px;background:#ff5252;color:white;font-weight:900}
+*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#07121b;color:#fff}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px;font-weight:900}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px}
+.hidden{display:none!important}
+#startScreen{background:linear-gradient(#102d43,#24718a,#e7a34c)}
+.logo{font-size:clamp(38px,8vw,58px);font-weight:1000;text-align:center;text-shadow:0 5px #000}
+.logo small{display:block;font-size:13px;color:#ffda35;letter-spacing:2px;margin-top:8px}
+.nick-label{font-weight:bold;margin:15px 0 7px}
+.input-box{width:min(420px,94vw);padding:15px;border:2px solid #777;border-radius:14px;background:#101820;color:white;text-align:center;font-size:19px;margin-bottom:8px}
+.pass-row{display:flex;width:min(420px,94vw);gap:6px}.pass-row input{flex:1;min-width:0}.eye-btn{background:#333;color:white}
+#nickStatus{min-height:22px;font-size:13px;font-weight:bold;text-align:center}
+#randomNickBtn{background:#00d9ed;margin:8px}
+#playBtn{width:min(420px,94vw);padding:17px;background:#ffcf22;font-size:22px;box-shadow:0 5px #a77b00}
+#playBtn:disabled{background:#555;box-shadow:none}
+.admin-hint{display:none;background:#b00080;padding:9px;border-radius:10px;margin:8px}
+.info-text{font-size:12px;text-align:center;opacity:.85;margin-top:8px}
+#serverScreen{background:linear-gradient(#102d43,#24566a);overflow:auto}
+.title{font-size:28px;font-weight:900;margin-bottom:6px}
+.player-name{margin:7px}.player-name b{color:#ffcf22}
+.playtime-box{background:#493d12;border:1px solid #ffcf22;padding:9px 14px;border-radius:12px;margin:8px}
+.servers{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:900px}
+.server-card{width:min(210px,44vw);min-width:155px;background:#101820dd;border:2px solid #777;border-radius:18px;padding:14px;text-align:center}
+.server-card h2{font-size:19px}.server-card .desc{font-size:12px;min-height:54px;margin:8px 0}.server-card .money{color:#00ff91;font-weight:bold;font-size:12px;margin-bottom:8px}
+.server-card button{width:100%;background:#ffcf22}.server-card.bulvar{border-color:#00d26a}.server-card.bulvar button{background:#00b95e;color:#fff}.server-card.room2{border-color:#ff00c8}.server-card.room2 button{background:#d000a8;color:#fff}.server-card.duo{border-color:#00dfff}.server-card.duo button{background:#00dfff}
+.server-card.locked{opacity:.55}.back-btn{margin-top:12px;background:#333;color:#fff}
+/* НОВЫЙ ЭКРАН СПИСОК СЕРВЕРОВ + ЛОББИ */
+#onlineScreen{background:linear-gradient(#102d43,#24566a,#e7a34c);overflow:auto;justify-content:flex-start;padding-top:18px}
+.online-box{width:min(620px,96vw);background:#101820dd;border:2px solid #ffcf22;border-radius:18px;padding:14px;margin:8px 0}
+.online-box h3{margin-bottom:8px}.online-box input{width:100%;padding:12px;background:#222;color:#fff;border:1px solid #666;border-radius:10px;margin:6px 0;text-align:center}
+.online-box button{width:100%;margin:6px 0}.btn-green{background:#00b95e;color:#fff}.btn-yellow{background:#ffcf22}.btn-blue{background:#06f;color:#fff}
+.online-list{display:flex;flex-direction:column;gap:8px;width:min(620px,96vw)}
+.online-card{background:#101820dd;border:2px solid #777;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;text-align:left}
+.online-card .t{flex:1}.online-card .t b{font-size:16px}.online-card .t div{font-size:12px;opacity:.85}
+.lobby-players{background:#222;border-radius:10px;padding:10px;margin:8px 0;text-align:left;line-height:1.6;font-size:14px}
+.waiting{animation:blink 1s infinite}@keyframes blink{50%{opacity:.4}}
+#gameScreen{padding:0;display:block}
+#game3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+#globalBanner{position:absolute;top:38px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ff00c8,#ffcf22,#00dfff);color:#000;padding:10px 22px;border-radius:14px;font-weight:1000;font-size:16px;text-align:center;z-index:25;display:none;max-width:92vw;box-shadow:0 0 25px #ff00c8;animation:bannerPop .3s}
+@keyframes bannerPop{from{transform:translateX(-50%) scale(.8);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.currency-top{position:absolute;top:5px;left:0;right:0;display:flex;justify-content:center;gap:5px;flex-wrap:wrap;z-index:5;pointer-events:none}
+.currency-top div{background:#000c;border:1px solid #ffcf22;border-radius:18px;padding:6px 9px;font-size:12px;font-weight:bold}
+.c-money{color:#00ff91}.c-coin{color:#ffdf00}.c-id{color:#00dfff}
+.top-bar{position:absolute;top:78px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:flex-start;z-index:5;pointer-events:none}
+.hud,.top-btns{pointer-events:auto}.hud{background:#000b;padding:8px;border-radius:12px;font-size:12px;line-height:1.5}.hud span{color:#ffcf22}
+.top-btns{display:flex;flex-direction:column;gap:5px;align-items:flex-end}.top-btns button{padding:8px 10px;font-size:12px;background:#fff}
+.top-btns .menu-btn{background:#ffcf22}.top-btns .admin-btn{display:none;background:#e000a8;color:#fff}.top-btns .settings-btn{background:#222;color:#fff;font-size:16px}
+.players-list{position:absolute;right:8px;top:235px;background:#0009;border-radius:10px;padding:7px;font-size:11px;z-index:4;line-height:1.5;max-width:150px}
+.chat-box{position:absolute;left:8px;bottom:115px;width:min(255px,54vw);background:#000b;border:1px solid #555;border-radius:12px;overflow:hidden;z-index:6}
+.chat-header{padding:6px;background:#222;font-size:12px;font-weight:bold}.chat-header span{color:#00ff91}
+.chat-msgs{height:82px;overflow:auto;padding:6px;font-size:11px;line-height:1.45;overflow-wrap:anywhere}.chat-msgs b{color:#ffcf22}.chat-msgs .sys{color:#00dfff}
+.chat-input-row{display:flex;gap:4px;padding:5px;background:#111}.chat-input-row input{min-width:0;flex:1;background:#222;color:#fff;border:1px solid #555;border-radius:8px;padding:7px;font-size:12px}.chat-input-row button{background:#ffcf22;padding:7px 10px}
+.speedo{position:absolute;right:10px;bottom:125px;background:#000b;border:2px solid #ffcf22;border-radius:12px;padding:7px 13px;text-align:center;z-index:5}.speedo b{font-size:27px;color:#ffcf22}.speedo span{font-size:10px}
+.phone-controls{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 12px;z-index:7}
+.left-side,.right-side{display:flex;gap:8px;align-items:flex-end}
+.big-btn{width:clamp(53px,12vw,78px);height:clamp(53px,12vw,78px);border-radius:50%;border:2px solid #fff9;background:#ffffffed;color:#000;font-size:26px;display:grid;place-items:center;box-shadow:0 5px 12px #0008;touch-action:none}
+.big-btn.gas{width:clamp(66px,15vw,94px);height:clamp(66px,15vw,94px);background:#00b94c;color:white;font-size:17px}.big-btn.brake{background:#c22;color:#fff;font-size:14px}.big-btn.nitro{background:#d000a8;color:#fff;font-size:11px}
+.modal{position:absolute;inset:0;background:#000d;display:flex;align-items:center;justify-content:center;z-index:20;padding:12px}
+.modal-box{background:#20252b;width:min(620px,96vw);max-height:90vh;overflow:auto;border-radius:18px;padding:18px;text-align:center}
+.car-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.car-item{background:#333;border:2px solid transparent;border-radius:12px;padding:10px}.car-item.active{border-color:#ffcf22}.car-item.range{border-color:#fff;background:#2a2a2a}.car-color{height:24px;width:70px;margin:0 auto 7px;border:1px solid white;border-radius:6px}.car-item button{margin-top:7px;background:#ffcf22;width:100%}
+.close-btn{margin-top:12px;background:#d33;color:#fff;width:100%}
+.menu-box button{width:100%;margin:6px 0;padding:14px;font-size:17px}.continue{background:#00b95e;color:white}.cars{background:#06f;color:white}.music{background:#d000a8;color:white}.home{background:#ffcf22}
+.music-item{background:#333;border:2px solid #555;border-radius:12px;padding:12px;margin:8px 0;text-align:left}.music-item.active{border-color:#d000a8;background:#3a1030}.music-item button{width:100%;margin-top:6px;background:#d000a8;color:#fff}.music-item .pick{margin-top:6px;background:#00d9ed;color:#000}
+.admin-box{margin:12px 0;padding:12px;background:#30002a;border:1px solid #e000a8;border-radius:12px;text-align:left}.admin-box input,.admin-box select{width:100%;padding:10px;margin:6px 0 10px;background:#222;color:#fff;border:1px solid #666;border-radius:8px}.admin-box button{width:100%;margin:4px 0;background:#d000a8;color:#fff}.admin-box .green{background:#00a85a}.admin-box .yellow{background:#ffcf22;color:#000}.admin-box .global{background:linear-gradient(90deg,#ff00c8,#ffcf22);color:#000}
+/* НАСТРОЙКИ - ШЕСТЕРЁНКА */
+.settings-row{display:flex;justify-content:space-between;align-items:center;background:#333;border-radius:12px;padding:12px;margin:8px 0;text-align:left}
+.settings-row input[type=range]{width:60%} .settings-val{font-weight:900;color:#ffcf22;font-size:18px;min-width:70px;text-align:right}
+.toast{position:absolute;top:43%;left:50%;transform:translate(-50%,-50%);background:#111;border:2px solid white;padding:12px 20px;border-radius:12px;z-index:30;display:none;font-weight:bold}
+@media(max-height:520px){.chat-msgs{height:48px}.players-list{top:170px}.phone-controls{bottom:5px}.big-btn{width:54px;height:54px}.big-btn.gas{width:64px;height:64px}.chat-box{bottom:80px}.speedo{bottom:85px}}
 </style>
 </head>
 <body>
-<div id="scr-home" class="screen active"><div id="home">
-<h1>BAKU GAME</h1><div class="sub">3D CITY • BIG RANGE ROVER</div>
-<label>👤 Ник:</label><input id="nick" value="ARTEM_MIXAYILOV">
-<label>🔑 Пароль:</label><div class="passRow"><input id="pass" type="password" placeholder="Придумай пароль"><button class="eye" onclick="togglePass()">👁️</button></div>
-<div style="font-size:12px">Напиши ник и пароль</div>
-<button class="rnd" onclick="randomNick()">🎲 Случайный ник</button>
-<button id="enterBtn" class="enter" onclick="enterGame()">▶ ВОЙТИ В ИГРУ</button>
-<button class="srvBtn" onclick="show('scr-servers')">🎮 СЕРВЕРА</button>
-<div style="font-size:12px">Range Rover теперь БОЛЬШОЙ!</div>
-<div style="font-size:13px;background:rgba(0,0,0,.5);padding:8px 12px;border-radius:10px">🟢 ОНЛАЙН ГОТОВ</div>
-</div></div>
-<div id="scr-servers" class="screen"><div id="servers">
-<h2>🎮 СЕРВЕРА - ОНЛАЙН</h2>
-<div class="box">
-<b>➕ Создать свой сервер (ТЫ ХОСТ)</b>
-<input id="srvName" placeholder="Имя сервера, напр. Сервер Артема">
-<input id="srvCode" placeholder="Код сервера, напр. 222">
-<input id="srvMap" placeholder="Карта: Баку / Бульвар / Рублёвка" value="Баку">
-<button class="rnd" style="padding:13px" onclick="createServer()">СОЗДАТЬ СЕРВЕР - ОНЛАЙН</button>
-<b>🔑 Зайти по коду друга</b>
-<input id="joinCode" placeholder="Введи код сервера">
-<button class="rnd" style="padding:13px;background:#ffd600" onclick="joinByCode()">ЗАЙТИ ПО КОДУ - ОНЛАЙН</button>
+<div id="startScreen" class="screen">
+ <div class="logo">BAKU GAME<small>3D CITY • BIG RANGE ROVER</small></div>
+ <div class="nick-label">👤 Ник:</div><input id="nickInput" class="input-box" placeholder="Напиши свой ник" maxlength="16" autocomplete="off">
+ <div class="nick-label">🔑 Пароль:</div><div class="pass-row"><input id="passInput" class="input-box" type="password" placeholder="Придумай пароль" maxlength="20"><button class="eye-btn" onclick="togglePass()">👁️</button></div>
+ <div id="nickStatus">Напиши ник и пароль</div><button id="randomNickBtn" onclick="randomNick()">🎲 Случайный ник</button>
+ <button id="playBtn" disabled>▶ ВОЙТИ В ИГРУ</button><div id="adminHint" class="admin-hint">👑 Привет, Артём! Ты ГЛАВНЫЙ АДМИН!</div>
+ <div class="info-text">Range Rover теперь БОЛЬШОЙ!</div>
 </div>
-<div id="serverList" style="width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px"></div>
-<button class="back" onclick="show('scr-home')">← НАЗАД</button>
-</div></div>
-<div id="scr-players" class="screen"><div id="servers">
-<h2>👥 <span id="curServerName">Сервер</span></h2>
-<div id="playerList" style="width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px"></div>
-<button class="rnd" style="padding:15px;width:100%;max-width:360px;background:#ffd600" onclick="joinServer(selectedServer,selectedMap,amHost)">▶ ИГРАТЬ С НИМИ - ОНЛАЙН</button>
-<button class="back" onclick="show('scr-servers')">← К СЕРВЕРАМ</button>
-</div></div>
-<div id="scr-game" class="screen"><div id="game"><canvas id="cv"></canvas>
-<div id="hud">🗺️ <b id="roomShow">Баку</b><br>Скорость: <b id="spd">0</b> км/ч<br>Код: <b id="codeShow"></b><br><span id="netStatus">🟡 Подключение...</span></div>
-<div id="plistBox"><b>В игре:</b><div id="plist"></div></div>
-<button id="exit" onclick="location.reload()">⬅ ВЫЙТИ</button>
-<button id="gas">ГАЗ ⛽</button><button id="brake">СТОП</button>
-<div id="joy"><div id="stick"></div></div>
-</div></div>
-<script>
-let SERVERS=[{id:'baku1',name:'Баку | Сервер Артема',map:'baku',code:'artem123',img:'🏙️'},{id:'bulvar1',name:'Бульвар | Каспий',map:'bulvar',code:'bulvar1',img:'🌊'},{id:'rublevka1',name:'Рублёвка',map:'rublevka',code:'rub1',img:'🏡'}];
-let selectedServer='baku1',selectedMap='baku',selectedCode='artem123',amHost=false;
-let peer,myId,hostId,conns=[],players={},keys={},me={x:1500,y:1500,angle:-Math.PI/2,speed:0},joy={x:0,y:0,active:false},currentMap='baku';
-let houses=[]; for(let i=0;i<50;i++) houses.push({x:Math.random()*2800+100,y:Math.random()*2800+100,w:110+Math.random()*100,h:110+Math.random()*100,hgt:30+Math.random()*60,col:['#e8e8e8','#d
+<div id="serverScreen" class="screen hidden">
+ <div class="title">Выбери сервер</div><div class="player-name">Игрок: <b id="nickShow"></b> | <span id="adminShow"></span></div><div class="playtime-box" id="playtimeBox">⏱️ 0:00</div>
+ <div class="servers">
+  <div class="server-card baku"><h2>📍 БАКУ</h2><div class="desc">Бесконечный 3D-город без лагов.</div><div class="money">💰 5 000$</div><button onclick="enterServer('Баку')">ИГРАТЬ</button></div>
+  <div class="server-card bulvar locked" id="bulvarCard"><h2>🌊 БУЛЬВАР</h2><div class="desc">Зелёный бульвар, красивые дома и VIP-машины.</div><div class="money">💰 9 999 999$</div><button id="bulvarBtn" disabled onclick="enterServer('Бульвар')">ЗАКРЫТО 🔒</button></div>
+  <div class="server-card room2"><h2>👥 КОМНАТА 2</h2><div class="desc">Городские улицы, чат и поездки.</div><div class="money">💰 50 000$</div><button onclick="enterServer('Комната 2')">ИГРАТЬ</button></div>
+  <div class="server-card duo"><h2>💙 ДУЭТ</h2><div class="desc">Режим поездки вдвоём.</div><div class="money">💰 100 000$</div><button onclick="enterServer('Дуэт')">ИГРАТЬ ВДВОЁМ</button></div>
+  <!-- НОВЫЙ СЕРВЕР - СПИСОК СЕРВЕРОВ -->
+  <div class="server-card" style="border-color:#ffcf22;background:#2a2200"><h2>🌐 СПИСОК СЕРВЕРОВ</h2><div class="desc">Онлайн сервера. Создай свой сервер и жди друга!</div><div class="money">🟢 ОНЛАЙН • СОЗДАТЬ СЕРВЕР</div><button onclick="openOnlineServers()" style="background:#ffcf22">СПИСОК СЕРВЕРОВ →</button></div>
+ </div><button class="back-btn" onclick="backToStart()">← Назад</button>
+</div>
+
+<!-- НОВЫЙ ЭКРАН: СПИСОК СЕРВЕРОВ + СОЗДАТЬ + ЖДАТЬ ДРУГА -->
+<div id="onlineScreen" class="screen hidden">
+ <div class="title">🌐 СПИСОК СЕРВЕРОВ</div>
+ <div class="player-name">Игрок: <b id="onlineNickShow"></b></div>
+ <div class="online-box">
+  <h3>➕ Создать свой сервер</h3>
+  <input id="onlineSrvName" placeholder="Имя сервера, напр. Сервер Артема">
+  <input id="onlineSrvCode" placeholder="Код сервера, напр. 222">
+  <button class="btn-green" onclick="createOnlineServer()">СОЗДАТЬ СЕРВЕР И ЖДАТЬ ДРУГА</button>
+  <h3 style="margin-top:12px">🔑 Зайти по коду друга</h3>
+  <input id="onlineJoinCode" placeholder="Введи код сервера друга">
+  <button class="btn-yellow" onclick="joinOnlineByCode()">ЗАЙТИ ПО КОДУ</button>
+  <div id="onlineStatus" style="margin-top:8px;font-size:13px;opacity:.9">Выбери или создай сервер</div>
+ </div>
+ <div class="online-list" id="onlineList"></div>
+ <div class="online-box" id="lobbyBox" style="display:none">
+  <h3>⏳ ЛОББИ: <span id="lobbyName"></span></h3>
+  <div>Код: <b id="lobbyCode" style="color:#ffcf22;font-size:20px"></b></div>
+  <div id="lobbyWaiting" class="waiting" style="margin:8px 0;color:#00ff91;font-weight:900">⏳ Ждём друга... Не закрывай игру!</div>
+  <div class="lobby-players" id="lobbyPlayers">👥 Игроки:<br>• Ты</div>
+  <button class="btn-green" onclick="startOnlineGame()">▶ ИГРАТЬ ВМЕСТЕ</button>
+  <button class="btn-blue" onclick="copyOnlineCode()">📋 КОПИРОВАТЬ КОД</button>
+ </div>
+ <button class="back-btn" onclick="backToServers()">← Назад к серверам</button>
+</div>
+
+<div id="gameScreen" class="screen hidden">
+ <canvas id="game3d"></canvas>
+ <div id="globalBanner"></div>
+ <div class="currency-top"><div class="c-money">💰 <span id="topMoney">0</span>$</div><div class="c-coin">🪙 <span id="topCoins">0</span></div><div class="c-id">🆔 <span id="topId">0</span></div><div id="topAdmin" style="display:none">👑 АДМИН</div><div>⏱️ <span id="topTime">0:00</span></div></div>
+ <div class="top-bar"><div class="hud">👤 <span id="hudNick"></span><br>📍 <span id="hudServer"></span><br>🚗 <span id="hudCar">Lada Priora</span><br><span id="hudDuo" style="display:none;color:#00dfff"></span><br><span id="hudSpeed" style="color:#00ff91">⚙️ Макс: <span id="hudMaxSpeed">200</span> км/ч</span></div>
+  <div class="top-btns"><button class="menu-btn" onclick="openMenu()">☰ МЕНЮ</button><button class="settings-btn" onclick="openSettings()">⚙️ НАСТРОЙКИ</button><button id="adminBtn" class="admin-btn" onclick="openAdmin()">👑 АДМИН</button><button id="musicBtn" onclick="openMusic()">🎵 Музыка</button><button onclick="openCars()">🚙 Машины</button></div>
+ </div>
+ <div class="players-list" id="playersList">👥 Игроки</div>
+ <div class="chat-box"><div class="chat-header">💬 ЧАТ <span id="chatOnline">● в сети</span></div><div class="chat-msgs" id="chatMsgs"><div class="sys">Добро пожаловать в бесконечный 3D Баку!</div></div><div class="chat-input-row"><input id="chatInput" placeholder="Написать..." maxlength="60"><button onclick="sendChat()">➤</button></div></div>
+ <div class="speedo"><b id="speedText">0</b><br><span>км/ч</span></div><div class="toast" id="toast"></div>
+ <div class="phone-controls"><div class="left-side"><div class="big-btn" id="btnLeft">◀</div><div class="big-btn" id="btnRight">▶</div></div><div class="right-side"><div class="big-btn brake" id="btnBrake">STOP</div><div class="big-btn nitro" id="btnNitro">NITRO</div><div class="big-btn gas" id="btnGas">ГАЗ</div></div></div>
+ <div id="carModal" class="modal hidden"><div class="modal-box"><h2>🚙 Гараж — BIG RANGE ROVER</h2><p>Все машины по 10 коинов 🪙 • У тебя: <b id="garageCoins">0</b> 🪙</p>
+ <div style="background:#0a2a33;border:2px dashed #00dfff;border-radius:12px;padding:12px;margin:10px 0"><b>📂 СВОЯ МАШИНА ИЗ ФАЙЛА</b><br><span style="font-size:12px">Выбери файл .GLB — Range Rover by IvOfficial с Poly Pizza тоже можно!</span><br><button style="background:#00dfff;color:#000;margin-top:8px" onclick="document.getElementById('carFile').click()">📂 ВЫБРАТЬ ФАЙЛ .GLB</button><br><button style="background:#333;color:#fff;margin-top:6px" onclick="resetToNormalCar()">↩ Вернуться к обычной машине</button></div>
+ <input type="file" id="carFile" accept=".glb,.gltf" style="display:none">
+ <div class="car-grid" id="carList"></div><button class="close-btn" onclick="closeCars()">Закрыть ✕</button></div></div>
+ <div id="musicModal" class="modal hidden"><div class="modal-box"><h2>🎵 МУЗЫКА — 3 песни</h2><p id="nowPlaying">Сейчас: ничего не играет</p>
+  <div class="music-item"><b>🎵 1. KhaliF - Мадмуазель (Азазель)</b><br><span style="font-size:12px">О мадмуазель моя мадмуазель...</span><button onclick="playMusicSlot(0)">▶ ВКЛЮЧИТЬ</button><button class="pick" onclick="pickMusicForSlot(0)">📂 Выбрать файл из телефона</button></div>
+  <div class="music-item"><b>🎵 2. Песня 2 — пусто</b><br><span style="font-size:12px">Нажми «Выбрать файл» и выбери свою песню</span><button onclick="playMusicSlot(1)">▶ ВКЛЮЧИТЬ</button><button class="pick" onclick="pickMusicForSlot(1)">📂 Выбрать файл из телефона</button></div>
+  <div class="music-item"><b>🎵 3. Песня 3 — пусто</b><br><span style="font-size:12px">Нажми «Выбрать файл» и выбери свою песню</span><button onclick="playMusicSlot(2)">▶ ВКЛЮЧИТЬ</button><button class="pick" onclick="pickMusicForSlot(2)">📂 Выбрать файл из телефона</button></div>
+  <button style="width:100%;background:#333;color:#fff;margin-top:8px" onclick="stopMusic()">⏹ ВЫКЛЮЧИТЬ МУЗЫКУ</button>
+  <input type="file" id="musicFile" accept="audio/*,.mp3" style="display:none">
+  <button class="close-btn" onclick="closeMusic()">Закрыть ✕</button></div></div>
+ <div id="menuModal" class="modal hidden"><div class="modal-box menu-box"><h2>☰ МЕНЮ</h2><p>Игрок: <b id="menuNick"></b> | ID: <b id="menuId"></b><br>Сервер: <b id="menuServer"></b></p><button class="continue" onclick="closeMenu()">▶ ПРОДОЛЖИТЬ ИГРУ</button><button class="cars" onclick="closeMenu();openCars()">🚙 МАШИНЫ</button><button class="music" onclick="closeMenu();openMusic()">🎵 МУЗЫКА</button><button class="settings-btn" style="width:100%;padding:14px;font-size:17px;background:#222;color:#fff" onclick="closeMenu();openSettings()">⚙️ НАСТРОЙКИ</button><button class="home" onclick="goHome()">🏠 ДОМОЙ</button></div></div>
+ <div id="adminModal" class="modal hidden"><div class="modal-box"><h2>👑 АДМИН-ПАНЕЛЬ</h2><p>Artem_Mixayilov — ГЛАВНЫЙ АДМИН</p><div class="admin-box"><label>💰 Сколько выдать:</label><input id="adminAmount" type="number" value="100000"><label>👤 Кому:</label><select id="adminTarget"><option value="all">ВСЕМ ИГРОКАМ (в этой игре — себе)</option><option value="me">Только себе</option></select><button class="green" onclick="adminGiveMoney()">💰 ВЫДАТЬ ДЕНЬГИ</button><button class="yellow" onclick="adminGiveCoins()">🪙 ВЫДАТЬ 100 МОНЕТ</button><button onclick="adminOpenBulvar()">🌊 ОТКРЫТЬ БУЛЬВАР</button><label>💬 Сообщение как админ:</label><input id="adminMsg" placeholder="Сообщение всем"><button onclick="adminSay()">📢 ОТПРАВИТЬ КАК АДМИН</button>
+ <label style="margin-top:14px;display:block">📢 GLOBAL ANNOUNCEMENT — на весь экран:</label><input id="globalMsg" placeholder="Например: Привет всем!"><button class="global" onclick="adminGlobal()">📢 ПОКАЗАТЬ ВСЕМ ВВЕРХУ ЭКРАНА</button>
+ </div><button class="close-btn" onclick="closeAdmin()">Закрыть ✕</button></div></div>
+ <!-- НОВАЯ МОДАЛКА НАСТРОЙКИ ⚙️ -->
+ <div id="settingsModal" class="modal hidden"><div class="modal-box"><h2>⚙️ НАСТРОЙКИ</h2><p>Настройки работают во всех серверах</p>
+  <div class="settings-row"><span>🚗 Макс. скорость машины</span><input type="range" id="maxSpeedRange" min="80" max="400" step="10" value="200" oninput="updateMaxSpeedPreview(this.value)"><span class="settings-val" id="maxSpeedVal">200 км/ч</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+    <button style="background:#00b95e;color:#fff" onclick="setMaxSpeedPreset(120)">120 — Медленно</button>
+    <button style="background:#ffcf22" onclick="setMaxSpeedPreset(200)">200 — Норма</button>
+    <button style="background:#ff00c8;color:#fff" onclick="setMaxSpeedPreset(300)">300 — Быстро</button>
+    <button style="background:#d000a8;color:#fff" onclick="setMaxSpeedPreset(400)">400 — МАКС 🔥</button>
+  </div>
+  <div class="settings-row"><span>💨 Нитро</span><select id="nitroSelect" style="padding:10px;background:#222;color:#fff;border:1px solid #666;border-radius:8px"><option value="on">Включено</option><option value="off">Выключено</option></select></div>
+  <div class="settings-row"><span>🔊 Музыка в игре</span><select id="musicSelect" style="padding:10px;background:#222;color:#fff;border:1px solid #666;border-radius:8px"><option value="on">Включена</option><option value="off">Выключена</option></select></div>
+  <button style="width:100%;background:#00b95e;color:#fff;margin-top:10px;padding:14px" onclick="saveSettings()">✅ СОХРАНИТЬ НАСТРОЙКИ</button>
+  <button class="close-btn" onclick="closeSettings()">Закрыть ✕</button></div></div>
+</div>
+<audio id="bgMusic" loop preload="auto"><source src="azazel.mp3" type="audio/mpeg"></audio>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+window.THREE = THREE;
+const $=id=>document.getElementById(id);
+let accounts=JSON.parse(localStorage.getItem('baku_accounts')||'{}');
+if(!accounts.artem_mixayilov){accounts.artem_mixayilov={pass:'sahin9099',created:Date.now()};localStorage.setItem('baku_accounts',JSON.stringify(accounts))}
+function saveAccounts(){localStorage.setItem('baku_accounts',JSON.stringify(accounts))}
+let nickname='',serverName='',money=0,playerId=0,coinsCollected=0,currentCarIndex=0,playTime=parseInt(localStorage.getItem('baku_playtime')||'0'),isAdmin=false,duoCode='';
+const ADMIN_PASS='sahin9099';
+// === НАСТРОЙКИ - МАКС СКОРОСТЬ ===
+let maxSpeedKmh=parseInt(localStorage.getItem('baku_max_speed')||'200');
+let nitroEnabled=localStorage.getItem('baku_nitro')!=='off';
+let musicEnabled=localStorage.getItem('baku_music')!=='off';
+function applyMaxSpeedToHUD(){ const h=$('hudMaxSpeed'); if(h) h.textContent=maxSpeedKmh; const v=$('maxSpeedVal'); if(v) v.textContent=maxSpeedKmh+' км/ч'; const r=$('maxSpeedRange'); if(r) r.value=maxSpeedKmh; }
+window.updateMaxSpeedPreview=(v)=>{ $('maxSpeedVal').textContent=v+' км/ч'; };
+window.setMaxSpeedPreset=(v)=>{ $('maxSpeedRange').value=v; $('maxSpeedVal').textContent=v+' км/ч'; };
+window.openSettings=()=>{ applyMaxSpeedToHUD(); $('nitroSelect').value=nitroEnabled?'on':'off'; $('musicSelect').value=musicEnabled?'on':'off'; $('settingsModal').classList.remove('hidden'); };
+window.closeSettings=()=>{ $('settingsModal').classList.add('hidden'); };
+window.saveSettings=()=>{
+  maxSpeedKmh=parseInt($('maxSpeedRange').value||'200');
+  nitroEnabled=$('nitroSelect').value==='on';
+  musicEnabled=$('musicSelect').value==='on';
+  localStorage.setItem('baku_max_speed',maxSpeedKmh);
+  localStorage.setItem('baku_nitro',nitroEnabled?'on':'off');
+  localStorage.setItem('baku_music',musicEnabled?'on':'off');
+  applyMaxSpeedToHUD();
+  if(!musicEnabled) bgMusic.pause();
+  showToast('✅ Сохранено! Макс. скорость: '+maxSpeedKmh+' км/ч');
+  window.closeSettings();
+};
+const cars=[{name:'Lada Priora Sport',color:'#e8e8e8',neon:'#00dfff'},{name:'BMW M5 Competition',color:'#2f7bff',neon:'#2f7bff'},{name:'Mercedes AMG GT',color:'#1a1a1a',neon:'#ff00c8'},{name:'Lamborghini Huracan',color:'#ffcc00',neon:'#ffcc00'},{name:'Gelik G63 AMG',color:'#00d26a',neon:'#00ff91'},{name:'Porsche 911 Turbo',color:'#ff2222',neon:'#ff2222'},{name:'Tesla Cyber Beast',color:'#c0c0c0',neon:'#00dfff'},{name:'Nissan GTR Nismo',color:'#8a2bff',neon:'#8a2bff'},{name:'⚡ LAZER CAR',color:'#00e5ff',neon:'#00e5ff',isLazer:true},{name:'🚙 BIG RANGE ROVER',color:'#ffffff',neon:'#ffffff',isRange:true,scale:1.7}];
+let ownedCars=JSON.parse(localStorage.getItem('baku_owned_cars')||'[0]');
+if(!ownedCars.includes(0)) ownedCars.unshift(0);
+function saveOwned(){localStorage.setItem('baku_owned_cars',JSON.stringify(ownedCars))}
+let musicOn=false;const bgMusic=$('bgMusic');bgMusic.volume=.6;
+let musicSlots=[{name:'KhaliF - Мадмуазель (Азазель)',url:'azazel.mp3'},{name:'Песня 2 — пусто',url:null},{name:'Песня 3 — пусто',url:null}];
+let pendingSlot=0;
+window.openMusic=()=>{$('musicModal').classList.remove('hidden')}; window.closeMusic=()=>{$('musicModal').classList.add('hidden')};
+window.pickMusicForSlot=(i)=>{pendingSlot=i;$('musicFile').click()};
+$('musicFile').addEventListener('change',e=>{let f=e.target.files[0]; if(!f) return; let url=URL.createObjectURL(f); musicSlots[pendingSlot]={name:f.name,url:url}; document.querySelectorAll('.music-item')[pendingSlot].querySelector('b').textContent='🎵 '+(pendingSlot+1)+'. '+f.name; window.playMusicSlot(pendingSlot); e.target.value='';});
+window.playMusicSlot=(i)=>{ if(!musicSlots[i]||!musicSlots[i].url){ showToast('Сначала выбери файл для песни '+(i+1)); return; } musicOn=true; bgMusic.src=musicSlots[i].url; bgMusic.load(); bgMusic.play().catch(()=>{}); $('nowPlaying').textContent='Сейчас играет: '+musicSlots[i].name; let mb=$('musicBtn'); if(mb) mb.textContent='🎵 '+musicSlots[i].name; document.querySelectorAll('.music-item').forEach((el,idx)=>el.classList.toggle('active',idx===i)); window.closeMusic(); showToast('🎵 Включил: '+musicSlots[i].name); };
+window.stopMusic=()=>{musicOn=false;bgMusic.pause();$('nowPlaying').textContent='Сейчас: ничего не играет';let mb=$('musicBtn'); if(mb) mb.textContent='🎵 Музыка';showToast('Музыка выключена')};
+function fmtTime(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function updateBulvarUI(){let left=Math.max(0,120-playTime),ok=playTime>=120;$('bulvarBtn').disabled=!ok;$('bulvarBtn').textContent=ok?'ИГРАТЬ 🌊':'ЗАКРЫТО 🔒';$('bulvarCard').classList.toggle('locked',!ok);$('playtimeBox').textContent=ok?'✅ БУЛЬВАР ОТКРЫТ! Время: '+fmtTime(playTime):'⏱️ В игре: '+fmtTime(playTime)+' • До Бульвара: '+fmtTime(left)}
+setInterval(()=>{playTime++;localStorage.setItem('baku_playtime',playTime);updateBulvarUI();$('topTime').textContent=fmtTime(playTime)},1000);
+window.togglePass=()=>{let p=$('passInput');p.type=p.type==='password'?'text':'password'};
+function checkLogin(){let n=$('nickInput').value.trim(),p=$('passInput').value,acc=accounts[n.toLowerCase()];$('adminHint').style.display=n.toLowerCase()==='artem_mixayilov'&&p===ADMIN_PASS?'block':'none';if(n.length<2){$('nickStatus').textContent='Напиши ник от 2 букв';$('playBtn').disabled=true;return}if(p.length<4){$('nickStatus').textContent='Пароль минимум 4 символа';$('playBtn').disabled=true;return}if(acc&&acc.pass!==p){$('nickStatus').textContent='⛔ Неверный пароль';$('nickStatus').style.color='#ff5555';$('playBtn').disabled=true}else{$('nickStatus').textContent=acc?'✅ Пароль верный':'🆕 Новый аккаунт — пароль сохранится';$('nickStatus').style.color='#00ff91';$('playBtn').disabled=false}}
+$('nickInput').addEventListener('input',checkLogin);$('passInput').addEventListener('input',checkLogin);
+window.randomNick=()=>{let a=['Baku','Driver','GTR','BakuBoy','Racer','Boss','Turbo','Street','Azer'];$('nickInput').value=a[Math.floor(Math.random()*a.length)]+'_'+Math.floor(100+Math.random()*9000);checkLogin()};
+$('nickInput').value=localStorage.getItem('baku_last_nick')||'';
+$('playBtn').onclick=()=>{let n=$('nickInput').value.trim(),p=$('passInput').value,acc=accounts[n.toLowerCase()];if(acc&&acc.pass!==p)return showToast('Неверный пароль');if(!acc){accounts[n.toLowerCase()]={pass:p,created:Date.now()};saveAccounts()}nickname=n;localStorage.setItem('baku_last_nick',n);isAdmin=n.toLowerCase()==='artem_mixayilov'&&p===ADMIN_PASS;$('nickShow').textContent=n;$('adminShow').textContent=isAdmin?'👑 ГЛАВНЫЙ АДМИН':'Игрок';$('adminShow').style.color=isAdmin?'#ff00cc':'white';$('startScreen').classList.add('hidden');$('serverScreen').classList.remove('hidden');updateBulvarUI()};
+window.backToStart=()=>{$('serverScreen').classList.add('hidden');$('startScreen').classList.remove('hidden')};
+
+// === ОНЛАЙН: СПИСОК СЕРВЕРОВ ===
+let onlineServers=[
+  {id:'baku-online',name:'Баку | Сервер Артема',code:'222',map:'Баку',players:1},
+  {id:'bulvar-online',name:'Бульвар | Каспий',code:'bulvar1',map:'Бульвар',players:0},
+  {id:'duo-online',name:'Дуэт | Вдвоём',code:'duo1',map:'Дуэт',players:0},
+];
+let onlinePeer=null, onlineConns=[], onlineIsHost=false, onlineCode='', onlineSrvName='', onlineLobbyPlayers=[];
+window.openOnlineServers=()=>{
+  $('serverScreen').classList.add('hidden');
+  $('onlineScreen').classList.remove('hidden');
+  $('onlineNickShow').textContent=nickname||'Игрок';
+  renderOnlineList();
+};
+window.backToServers=()=>{ $('onlineScreen').classList.add('hidden'); $('serverScreen').classList.remove('hidden'); };
+function renderOnlineList(){
+  let el=$('onlineList'); el.innerHTML='';
+  onlineServers.forEach(s=>{
+    let d=document.createElement('div'); d.className='online-card';
+    d.innerHTML='<div class="t"><b>'+s.name+'</b><div>🗺️ '+s.map+' • 🔑 Код: '+s.code+' • 🟢 '+s.players+' онлайн</div></div><button class="btn-yellow" style="width:auto">Играть</button>';
+    d.querySelector('button').onclick=()=>{ openOnlineLobby(s.name,s.code,false); };
+    el.appendChild(d);
+  });
+}
+function openOnlineLobby(name,code,isHost){
+  onlineSrvName=name; onlineCode=code; onlineIsHost=isHost;
+  $('lobbyBox').style.display='block';
+  $('lobbyName').textContent=name;
+  $('lobbyCode').textContent=code;
+  $('lobbyWaiting').textContent=isHost?'⏳ Ты ХОСТ. Ждём друга... Не закрывай игру!':'⏳ Подключаемся к хосту...';
+  $('lobbyWaiting').style.display='block';
+  updateLobbyPlayers();
+  $('onlineStatus').textContent='Лобби: '+name+' | Код: '+code;
+  if(isHost) startOnlineHost(code);
+  else joinOnlineHost(code);
+}
+function updateLobbyPlayers(){
+  let names=onlineLobbyPlayers.length?onlineLobbyPlayers.map(n=>'• '+n).join('<br>'):'• '+ (nickname||'Ты');
+  $('lobbyPlayers').innerHTML='👥 Игроки:<br>'+names;
+}
+function startOnlineHost(code){
+  try{ if(onlinePeer) onlinePeer.destroy(); }catch(e){}
+  onlinePeer=new Peer('bakugame-'+code+'-host');
+  onlinePeer.on('open',()=>{ $('onlineStatus').textContent='🟢 ТЫ ХОСТ - ОНЛАЙН. Код: '+code+' | Скажи другу код!'; $('lobbyWaiting').textContent='⏳ Ты ХОСТ. Ждём друга... Код: '+code; });
+  onlinePeer.on('connection',c=>{
+    onlineConns.push(c);
+    c.on('open',()=>{
+      c.on('data',d=>{ if(d.type==='join'){ if(!onlineLobbyPlayers.includes(d.nick)) onlineLobbyPlayers.push(d.nick); updateLobbyPlayers(); $('lobbyWaiting').textContent='🟢 Друг зашёл! Можно играть!'; $('onlineStatus').textContent='🟢 Друг зашёл: '+d.nick+'! Нажми ИГРАТЬ ВМЕСТЕ'; c.send({type:'joined',players:[nickname,...onlineLobbyPlayers]}); } });
+      c.send({type:'welcome',host:nickname});
+    });
+  });
+}
+function joinOnlineHost(code){
+  try{ if(onlinePeer) onlinePeer.destroy(); }catch(e){}
+  onlinePeer=new Peer('bakugame-'+code+'-'+Math.random().toString(36).slice(2,6));
+  onlinePeer.on('open',()=>{
+    $('onlineStatus').textContent='🟡 Подключаемся к хосту с кодом '+code+'...';
+    let c=onlinePeer.connect('bakugame-'+code+'-host');
+    c.on('open',()=>{ onlineConns.push(c); c.on('data',d=>{ if(d.type==='welcome'){ $('lobbyWaiting').textContent='🟢 Ты подключился к '+d.host+'!'; $('onlineStatus').textContent='🟢 Ты подключился! Жди, когда хост нажмёт ИГРАТЬ'; } if(d.type==='joined'){ onlineLobbyPlayers=d.players; updateLobbyPlayers(); } if(d.type==='start'){ startOnlineGame(true); } }); c.send({type:'join',nick:nickname}); });
+    c.on('error',()=>{ $('onlineStatus').textContent='🔴 Хост не найден! Хост должен быть в игре и не закрывать её!'; });
+  });
+}
+window.createOnlineServer=()=>{
+  let name=$('onlineSrvName').value.trim()||'Сервер '+(nickname||'Артема');
+  let code=($('onlineSrvCode').value.trim()||'222').toLowerCase().replace(/[^a-z0-9]/g,'');
+  onlineServers.unshift({id:'srv-'+code,name:name,code:code,map:'Баку',players:1});
+  renderOnlineList();
+  openOnlineLobby(name,code,true);
+  showToast('Сервер создан! Код: '+code);
+};
+window.joinOnlineByCode=()=>{
+  let code=$('onlineJoinCode').value.trim().toLowerCase(); if(!code) return showToast('Введи код!');
+  let s=onlineServers.find(x=>x.code===code);
+  if(!s){ s={id:'srv-'+code,name:'Сервер по коду: '+code,code:code,map:'Баку',players:1}; onlineServers.unshift(s); renderOnlineList(); }
+  openOnlineLobby(s.name,s.code,false);
+};
+window.copyOnlineCode=()=>{ navigator.clipboard?.writeText(onlineCode); showToast('Код скопирован: '+onlineCode); };
+window.startOnlineGame=(fromHost=false)=>{
+  if(!fromHost){ onlineConns.forEach(c=>{ try{ if(c.open) c.send({type:'start'}); }catch(e){} }); }
+  $('onlineScreen').classList.add('hidden');
+  window.enterServer('Баку');
+  addChat('🌐 Онлайн сервер: '+onlineSrvName+' | Код: '+onlineCode);
+  if(onlineLobbyPlayers.length) addChat('👥 В лобби: '+onlineLobbyPlayers.join(', '));
+};
+
+function showToast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>$('toast').style.display='none',2000)}
+function renderCars(){
+$('carList').innerHTML='';
+let gc=$('garageCoins'); if(gc) gc.textContent=coinsCollected;
+cars.forEach((c,i)=>{
+let d=document.createElement('div');d.className='car-item'+(i===currentCarIndex?' active':'')+(c.isRange?' range':'');
+let owned=ownedCars.includes(i);
+let btnText=owned ? (i===currentCarIndex?'✅ ВЫБРАНА':'ВЗЯТЬ 🚗') : 'КУПИТЬ ЗА 10 🪙';
+d.innerHTML='<div class="car-color" style="background:'+c.color+';box-shadow:0 0 12px '+c.neon+'"></div><b>'+c.name+'</b><br><span style="font-size:12px;color:#ffdf00">'+(owned?'✅ Куплена':'💰 10 коинов')+'</span><br><span style="font-size:11px">'+(c.isRange?'📏 БОЛЬШОЙ • 1.7x размер • by IvOfficial':'')+'</span><button>'+btnText+'</button>';
+d.querySelector('button').onclick=()=>{
+if(!owned){
+if(coinsCollected<10) return showToast('Не хватает коинов! Нужно 10 🪙, у тебя '+coinsCollected);
+coinsCollected-=10; ownedCars.push(i); saveOwned(); updateMoneyUI(); showToast('✅ Купил '+c.name+' за 10 🪙!');
+}
+giveCar(i);
+};
+$('carList').appendChild(d)
+})}
+function giveCar(i){
+if(!ownedCars.includes(i)){
+if(coinsCollected<10) return showToast('Сначала купи за 10 🪙');
+coinsCollected-=10; ownedCars.push(i); saveOwned(); updateMoneyUI();
+}
+customCarModel=null; currentCarIndex=i;$('hudCar').textContent=cars[i].name;renderCars();window.closeCars();if(playerCar)changeCarModel()
+}
+window.openCars=()=>{renderCars();$('carModal').classList.remove('hidden')}; window.closeCars=()=>{$('carModal').classList.add('hidden')};
+window.openMenu=()=>{$('menuNick').textContent=nickname;$('menuId').textContent=playerId;$('menuServer').textContent=serverName;$('menuModal').classList.remove('hidden')}; window.closeMenu=()=>{$('menuModal').classList.add('hidden')};
+window.goHome=()=>{window.closeMenu();window.closeCars();window.closeAdmin();window.closeMusic();try{window.closeSettings()}catch(e){}stopGame();$('gameScreen').classList.add('hidden');$('serverScreen').classList.remove('hidden')};
+window.openAdmin=()=>{if(!isAdmin)return showToast('Недоступен');$('adminModal').classList.remove('hidden')}; window.closeAdmin=()=>{$('adminModal').classList.add('hidden')};
+function updateMoneyUI(){$('topMoney').textContent=money.toLocaleString('ru-RU');$('topCoins').textContent=coinsCollected;$('topId').textContent=playerId; let gc=$('garageCoins'); if(gc) gc.textContent=coinsCollected;}
+function addChat(msg,admin=false){let d=document.createElement('div');if(admin)d.innerHTML='<b>'+escapeHtml(msg)+'</b>';else d.textContent=msg;$('chatMsgs').appendChild(d);$('chatMsgs').scrollTop=$('chatMsgs').scrollHeight;while($('chatMsgs').children.length>30)$('chatMsgs').firstChild.remove()}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&gt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.sendChat=()=>{let inp=$('chatInput'),t=inp.value.trim();if(!t)return;addChat((isAdmin?'👑 АДМИН ':'')+nickname+' #'+playerId+': '+t,isAdmin);inp.value=''};
+$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')window.sendChat()});
+window.adminGiveMoney=()=>{if(!isAdmin)return;let a=Math.max(0,parseInt($('adminAmount').value)||0);money+=a;updateMoneyUI();addChat('👑 АДМИН выдал '+a.toLocaleString('ru-RU')+'$!',true);window.closeAdmin()};
+window.adminGiveCoins=()=>{if(!isAdmin)return;coinsCollected+=100;updateMoneyUI();addChat('👑 АДМИН выдал 100 монет!',true);window.closeAdmin()};
+window.adminOpenBulvar=()=>{if(!isAdmin)return;playTime=120;localStorage.setItem('baku_playtime','120');updateBulvarUI();addChat('👑 БУЛЬВАР ОТКРЫТ!',true);window.closeAdmin()};
+window.adminSay=()=>{if(!isAdmin)return;let t=$('adminMsg').value.trim();if(t){addChat('👑 АДМИН '+nickname+': '+t,true);$('adminMsg').value=''}window.closeAdmin()};
+window.adminGlobal=()=>{
+if(!isAdmin) return showToast('Только для главного админа');
+let t=$('globalMsg').value.trim();
+if(!t) return showToast('Напиши сообщение');
+let banner=$('globalBanner');
+banner.textContent='📢 GLOBAL: '+t;
+banner.style.display='block';
+addChat('📢 GLOBAL: '+t,true);
+$('globalMsg').value='';
+window.closeAdmin();
+clearTimeout(window.adminGlobal.timer);
+window.adminGlobal.timer=setTimeout(()=>{ banner.style.display='none' }, 6000);
+};
+window.enterServer=(n)=>{if(n==='Бульвар'&&playTime<120&&!isAdmin)return showToast('Бульвар пока закрыт');serverName=n;playerId=Math.floor(1000+Math.random()*9000);money=n==='Баку'?5000:n==='Бульвар'?9999999:n==='Дуэт'?100000:50000;currentCarIndex=n==='Баку'?0:n==='Бульвар'?3:1;duoCode='DUO-'+Math.floor(1000+Math.random()*9000);$('hudNick').textContent=nickname;$('hudServer').textContent=n;$('hudCar').textContent=cars[currentCarIndex].name;$('hudDuo').style.display=n==='Дуэт'?'block':'none';$('hudDuo').textContent='💙 Дуэт: '+duoCode;$('adminBtn').style.display=isAdmin?'block':'none';$('topAdmin').style.display=isAdmin?'block':'none';$('chatOnline').textContent=n==='Дуэт'?'● 1/2 • Дуэт':'● в сети';$('serverScreen').classList.add('hidden');$('gameScreen').classList.remove('hidden');updateMoneyUI();applyMaxSpeedToHUD();addChat('🟢 '+nickname+' #'+playerId+' зашёл на '+n);if(isAdmin)addChat('👑 ГЛАВНЫЙ АДМИН в игре!',true);startGame()};
+
+let customCarModel=null;
+let gltfLoader=new GLTFLoader();
+$('carFile').addEventListener('change',e=>{
+  let f=e.target.files[0]; if(!f) return;
+  showToast('⏳ Загружаю '+f.name+'...');
+  let url=URL.createObjectURL(f);
+  gltfLoader.load(url,(gltf)=>{
+    let model=gltf.scene;
+    let box3=new THREE.Box3().setFromObject(model);
+    let size=new THREE.Vector3(); box3.getSize(size);
+    let maxSize=Math.max(size.x,size.y,size.z);
+    let scale=4.5/maxSize;
+    model.scale.setScalar(scale);
+    let box3b=new THREE.Box3().setFromObject(model);
+    model.position.y -= box3b.min.y;
+    customCarModel=model;
+    $('hudCar').textContent='📂 '+f.name;
+    window.closeCars();
+    if(playerCar) changeCarModel();
+    showToast('✅ Машина из файла загружена! '+f.name);
+  },undefined,()=>{ showToast('⛔ Не получилось. Нужен файл .GLB'); });
+  e.target.value='';
+});
+window.resetToNormalCar=()=>{ customCarModel=null; $('hudCar').textContent=cars[currentCarIndex].name; if(playerCar) changeCarModel(); showToast('Вернулся к обычной машине'); };
+
+const canvas=$('game3d');let renderer,scene,camera,clock,playerCar,worldReady=false,animId=0;
+let carState={x:0,z:0,angle:0,speed:0};let keys={left:false,right:false,gas:false,brake:false,nitro:false};let coins=[],traffic=[];
+let chunks=new Map(); const CHUNK=100, RENDER_DIST=3;
+let chunkCheckTimer=0;
+const MATS={};
+function mat(color,metal=false){ let k=color+'_'+metal; if(!MATS[k]) MATS[k]=new THREE.MeshLambertMaterial({color, emissive: metal?0x222222:0x000000}); return MATS[k]; }
+const GEOS={};
+function geo(w,h,d){ let k=w+'_'+h+'_'+d; if(!GEOS[k]) GEOS[k]=new THREE.BoxGeometry(w,h,d); return GEOS[k]; }
+function box(w,h,d,color,x,y,z,parent,metal=false){
+let m=new THREE.Mesh(geo(w,h,d), mat(color,metal)); m.position.set(x,y,z); parent.add(m); return m;
+}
+function makeRangeRover(){
+let g=new THREE.Group();
+let white=0xffffff, black=0x111111, glass=0x1a2a33, silver=0xd0d0d0;
+box(3.2,1.0,6.2,white,0,1.05,0,g,true);
+box(2.9,1.25,5.0,white,0,2.1,0,g,true);
+box(2.95,.28,5.05,black,0,2.85,0,g);
+box(2.9,1.0,4.6,glass,0,2.15,0,g);
+box(3.0,.9,1.0,white,0,2.1,2.3,g,true);
+box(3.0,.9,1.0,white,0,2.1,-2.3,g,true);
+box(3.25,.35,6.3,silver,0,.45,0,g);
+box(2.8,.18,1.2,black,0,1.0,3.15,g);
+box(2.8,.18,1.2,black,0,1.0,-3.15,g);
+box(.9,.35,.15,0xfff9c4,-1.05,1.25,3.18,g);
+box(.9,.35,.15,0xfff9c4,1.05,1.25,3.18,g);
+box(.9,.3,.15,0xff2222,-1.05,1.25,-3.18,g);
+box(.9,.3,.15,0xff2222,1.05,1.25,-3.18,g);
+box(.35,.25,.6,black,-1.75,2.3,.8,g);
+box(.35,.25,.6,black,1.75,2.3,.8,g);
+box(3.2,.12,6.2,black,0,.15,0,g);
+let neon=new THREE.Mesh(new THREE.PlaneGeometry(3.4,6.4), new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.12})); neon.rotation.x=-Math.PI/2; neon.position.y=.05; g.add(neon);
+for(let x of [-1.65,1.65]) for(let z of [-2.05,2.05]){
+let w=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.55,16),mat(0x111111)); w.rotation.z=Math.PI/2; w.position.set(x,.78,z); g.add(w);
+let r=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.57,12),mat(0xe8e8e8)); r.rotation.z=Math.PI/2; r.position.set(x,.78,z); g.add(r);
+let hub=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.59,6),mat(0x333333)); hub.rotation.z=Math.PI/2; hub.position.set(x,.78,z); g.add(hub);
+}
+let big=new THREE.Group(); big.add(g); big.scale.setScalar(1.7);
+let wrapper=new THREE.Group(); wrapper.add(big); wrapper.position.y=0;
+return wrapper;
+}
+function makeLazerCar(){
+let g=new THREE.Group();
+box(2.1,.32,4.8,0x00e5ff,0,.55,0,g,true);
+box(1.4,.28,1.6,0x0a1a22,0,.75,.2,g);
+box(2.3,.1,.25,0x00e5ff,0,.55,2.45,g);
+for(let x of [-1.18,1.18]) for(let z of [-1.45,1.45]){
+let w=new THREE.Mesh(new THREE.CylinderGeometry(.52,.52,.38,14),mat(0x111111)); w.rotation.z=Math.PI/2; w.position.set(x,.52,z); g.add(w);
+}
+return g
+}
+function makeCar(color){
+let c=cars.find(x=>x.color===color);
+if(c&&c.isLazer) return makeLazerCar();
+if(c&&c.isRange) return makeRangeRover();
+if(customCarModel){ let clone=customCarModel.clone(true); return clone; }
+let g=new THREE.Group();
+let neonColor=0x00dfff;
+try{ let idx=cars.findIndex(x=>x.color===color); if(idx>=0) neonColor=parseInt(cars[idx].neon.replace('#','0x')); }catch(e){}
+box(2.35,.45,4.4,color,0,.68,0,g,true);
+box(1.72,.72,2.0,0x9adcf5,0,1.38,-.1,g);
+box(1.78,.14,1.8,color,0,1.78,-.1,g,true);
+box(.6,.2,.1,0xfff9c4,-.72,1.0,2.32,g);
+box(.6,.2,.1,0xfff9c4,.72,1.0,2.32,g);
+let neon=new THREE.Mesh(new THREE.PlaneGeometry(2.2,4.2), new THREE.MeshBasicMaterial({color:neonColor})); neon.rotation.x=-Math.PI/2; neon.position.y=.06; g.add(neon);
+for(let x of [-1.18,1.18]) for(let z of [-1.4,1.4]){
+let w=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.36,14),mat(0x171717)); w.rotation.z=Math.PI/2; w.position.set(x,.5,z); g.add(w);
+let r=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.38,10),mat(0xe8e8e8)); r.rotation.z=Math.PI/2; r.position.set(x,.5,z); g.add(r);
+}
+return g
+}
+function createHouse(x,z,seed){
+let g=new THREE.Group();
+let wallCols=[0xf0d8b5,0xd4e5ed,0xe4d5b9,0xd5e8d2,0xe2d1ed], roofCols=[0x9f3c2d,0x356b9b,0x4e7044,0x8d5541];
+let w=11+(seed%3)*2, d=10+(seed%4);
+box(w+6,.15,d+6,0x78a94c,0,.08,0,g);
+box(w,7,d,wallCols[seed%5],0,3.5,0,g);
+let r=new THREE.Mesh(new THREE.ConeGeometry(w*.78,4,4),mat(roofCols[seed%4])); r.position.y=9; r.rotation.y=Math.PI/4; g.add(r);
+box(1.6,3.2,.15,0x70432c,0,1.6,d/2+.08,g);
+g.position.set(x,0,z); return g
+}
+function createTree(x,z,scale=1){
+let g=new THREE.Group();
+let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25*scale,.32*scale,2.2*scale,5),mat(0x76502e)); trunk.position.y=1.1*scale; g.add(trunk);
+let crown=new THREE.Mesh(new THREE.ConeGeometry(1.6*scale,3.2*scale,6),mat(0x247d32)); crown.position.y=3.2*scale; g.add(crown);
+g.position.set(x,0,z); return g
+}
+function buildChunk(cx,cz){
+let key=cx+','+cz; if(chunks.has(key)) return;
+let g=new THREE.Group();
+let ground=new THREE.Mesh(geo(100,.2,100), mat(0x438b3c)); ground.position.set(cx*100+50,-.16,cz*100+50); g.add(ground);
+let r1=new THREE.Mesh(geo(100,.08,18), mat(0x34383b)); r1.position.set(cx*100+50,-.04,cz*100+9); g.add(r1);
+let r2=new THREE.Mesh(geo(18,.08,100), mat(0x34383b)); r2.position.set(cx*100+9,-.04,cz*100+50); g.add(r2);
+let seed=Math.abs(cx*31+cz*17);
+g.add(createHouse(cx*100+55,cz*100+55,seed));
+g.add(createTree(cx*100+25,cz*100+25,.9));
+scene.add(g); chunks.set(key,g);
+}
+function updateChunks(){
+let pcx=Math.floor(carState.x/CHUNK), pcz=Math.floor(carState.z/CHUNK);
+for(let dx=-RENDER_DIST;dx<=RENDER_DIST;dx++) for(let dz=-RENDER_DIST;dz<=RENDER_DIST;dz++) buildChunk(pcx+dx,pcz+dz);
+for(let [key,g] of chunks){
+let [cx,cz]=key.split(',').map(Number);
+let vx=cx*100+50-carState.x, vz=cz*100+50-carState.z;
+let dist=Math.sqrt(vx*vx+vz*vz);
+if(dist>420){ scene.remove(g); chunks.delete(key); }
+}
+}
+function buildWorld(){
+scene=new THREE.Scene();scene.background=new THREE.Color(0x8ac9ef);scene.fog=new THREE.Fog(0x9bcbe0,80,420);
+camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,800);
+renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth,innerHeight);
+scene.add(new THREE.HemisphereLight(0xd8edff,0x49613b,1.6));
+let sun=new THREE.DirectionalLight(0xfff0d0,1.6); sun.position.set(-100,180,100); scene.add(sun);
+updateChunks();
+for(let i=0;i<18;i++){let c=new THREE.Mesh(new THREE.TorusGeometry(.85,.18,6,12),mat(0xffd21c));c.position.set((Math.random()-.5)*12,1.5,40+i*45);c.rotation.x=Math.PI/2;scene.add(c);coins.push(c)}
+let cols=[0xffffff,0xff3333,0x2266ff,0xffcc00,0x888888,0x00aa55,0xff8800];
+for(let i=0;i<8;i++){let t=makeCar(cols[i%cols.length]);t.position.set((i%2?1:-1)*5,.1,35+i*60);t.rotation.y=Math.PI+(i%2)*Math.PI;scene.add(t);traffic.push({mesh:t,speed:5+Math.random()*5})}
+playerCar=makeCar(cars[currentCarIndex].color);playerCar.position.set(0,0,0);scene.add(playerCar);clock=new THREE.Clock();worldReady=true;window.addEventListener('resize',resize3D)}
+function resize3D(){if(!renderer||!camera)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)}
+function changeCarModel(){if(!worldReady)return;let pos=playerCar.position.clone(),rot=playerCar.rotation.y;scene.remove(playerCar);playerCar=makeCar(cars[currentCarIndex].color);playerCar.position.copy(pos);playerCar.rotation.y=rot;scene.add(playerCar)}
+function startGame(){if(!worldReady)buildWorld();carState={x:0,z:0,angle:0,speed:0};playerCar.position.set(0,0,0);animate()}
+function stopGame(){if(animId)cancelAnimationFrame(animId);animId=0;keys={left:false,right:false,gas:false,brake:false,nitro:false}}
+function animate(){animId=requestAnimationFrame(animate);if(!$('gameScreen').classList.contains('hidden')){let dt=Math.min(clock.getDelta(),.05);updateWorld(dt);renderer.render(scene,camera)}}
+function updateWorld(dt){
+// МАКС СКОРОСТЬ ИЗ НАСТРОЕК - 80 до 400 км/ч
+let maxKmh = maxSpeedKmh;
+let accel=keys.nitro&&nitroEnabled?60:35;
+let max=maxKmh/3.6; // в м/с
+let nitroMax = nitroEnabled ? (max*1.4) : max;
+let curMax = (keys.nitro&&nitroEnabled) ? nitroMax : max;
+if(keys.gas)carState.speed=Math.min(curMax,carState.speed+accel*dt);else carState.speed*=Math.pow(.985,dt*60);
+if(keys.brake)carState.speed=Math.max(0,carState.speed-35*dt);
+let steer=(keys.left?1:0)-(keys.right?1:0);
+if(Math.abs(carState.speed)>.4)carState.angle+=steer*dt*(1.8+Math.abs(carState.speed)*.025);
+carState.x+=Math.sin(carState.angle)*carState.speed*dt;carState.z+=Math.cos(carState.angle)*carState.speed*dt;
+playerCar.position.set(carState.x,0,carState.z);playerCar.rotation.y=carState.angle;
+chunkCheckTimer+=dt; if(chunkCheckTimer>0.3){ chunkCheckTimer=0; updateChunks(); }
+let isBig = cars[currentCarIndex] && cars[currentCarIndex].isRange;
+let camDist = isBig ? 20 : 13;
+let camHeight = isBig ? 10 : 7.2;
+let camBack = isBig ? 24 : 17;
+let camTarget=new THREE.Vector3(carState.x-Math.sin(carState.angle)*camDist,camHeight,carState.z-Math.cos(carState.angle)*camBack);camera.position.lerp(camTarget,1-Math.pow(.001,dt));
+let look=new THREE.Vector3(carState.x, isBig?2.5:1.3, carState.z+Math.cos(carState.angle)*12);camera.lookAt(look);
+traffic.forEach(t=>{t.mesh.position.z+=t.speed*dt;if(t.mesh.position.z<carState.z-35)t.mesh.position.z=carState.z+450+Math.random()*150});
+coins.forEach(c=>{c.rotation.z+=dt*2;c.position.y=1.5+Math.sin(performance.now()*.002+c.position.z)*.25;if(c.visible&&c.position.distanceTo(playerCar.position)<4){c.visible=false;coinsCollected++;money+=100;updateMoneyUI();showToast('+100$ 🪙 Монета!');setTimeout(()=>{c.position.z=carState.z+500+Math.random()*250;c.position.x=(Math.random()-.5)*12;c.visible=true},7000)}});
+$('speedText').textContent=Math.round(Math.abs(carState.speed)*3.6);
+$('playersList').innerHTML=serverName==='Дуэт'?'<b>💙 Дуэт</b><br>'+escapeHtml(nickname)+' (Ты)<br>Друг 💙 (бот)<br>Код: '+duoCode:'<b>👥 Игроки</b><br>'+escapeHtml(nickname)+' #'+playerId+' (Ты)<br>Ali_Baku #1234<br>Rashad_2005 #2345<br>🚗 Трафик: 8'}
+function bind(id,key){let el=$(id),on=e=>{e.preventDefault();keys[key]=true},off=e=>{e.preventDefault();keys[key]=false};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,off))}
+bind('btnLeft','left');bind('btnRight','right');bind('btnGas','gas');bind('btnBrake','brake');bind('btnNitro','nitro');
+window.addEventListener('keydown',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=true;if(['ArrowRight','d','D'].includes(e.key))keys.right=true;if(['ArrowUp','w','W'].includes(e.key))keys.gas=true;if(['ArrowDown','s','S'].includes(e.key))keys.brake=true;if(e.key==='Shift')keys.nitro=true});
+window.addEventListener('keyup',e=>{if(['ArrowLeft','a','A'].includes(e.key))keys.left=false;if(['ArrowRight','d','D'].includes(e.key))keys.right=false;if(['ArrowUp','w','W'].includes(e.key))keys.gas=false;if(['ArrowDown','s','S'].includes(e.key))keys.brake=false;if(e.key==='Shift')keys.nitro=false});
+updateBulvarUI(); applyMaxSpeedToHUD();
+</script>
+</body>
+                                                                                                                                                                                                                                                                                                                                                          </html> 
