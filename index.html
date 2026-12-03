@@ -3,119 +3,135 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ARTEM CITY</title>
-<link rel="manifest" href="data:application/json,{}">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ARTEM CITY - BAKU</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box} body{margin:0;background:#0b0f14;color:white;font-family:Arial;overflow:hidden}
 .screen{display:none;height:100dvh;flex-direction:column} .screen.active{display:flex}
-#home{background:linear-gradient(180deg,#0f2027,#2c5364);align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
-.logo{font-size:52px;font-weight:900;line-height:.9} .logo span{color:#ffd600}
-.sub{opacity:.8} .nickbox{width:100%;max-width:320px;background:rgba(255,255,255,.12);padding:14px;border-radius:14px}
+/* ГЛАВНЫЙ ЭКРАН - СТАРЫЙ ИНТЕРФЕЙС */
+#home{background:linear-gradient(180deg,#0f2027,#2c5364);align-items:center;justify-content:center;gap:12px;padding:18px;text-align:center;overflow:auto}
+.logo{font-size:48px;font-weight:900;line-height:.9} .logo span{color:#ffd600}
+.nickbox{width:100%;max-width:340px;background:rgba(255,255,255,.12);padding:12px;border-radius:14px}
 .nickbox input{width:100%;padding:12px;border:0;border-radius:10px;font-size:17px;text-align:center}
-.bigbtn{width:100%;max-width:320px;padding:16px;border:0;border-radius:16px;font-size:19px;font-weight:900;background:#ffd600}
-.bigbtn.blue{background:#2196f3;color:white} .bigbtn.green{background:#00e676}
-.top{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:#111} .top b{font-size:20px}
+.bigbtn{width:100%;max-width:340px;padding:15px;border:0;border-radius:16px;font-size:18px;font-weight:900;background:#ffd600}
+.bigbtn.blue{background:#2196f3;color:white} .bigbtn.green{background:#00e676} .bigbtn.orange{background:#ff9800} .bigbtn.purple{background:#9c27b0;color:white}
+.top{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:#111} .top b{font-size:19px}
 .list{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:12px}
 .card{background:#1a222c;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
-.card img{width:56px;height:56px;border-radius:12px}
 .card .t{flex:1} .card .t b{font-size:17px} .card .t div{font-size:13px;opacity:.7}
 .join{padding:12px 16px;border:0;border-radius:12px;background:#ffd600;font-weight:900}
-.playerRow{background:#1a222c;border-radius:14px;padding:12px;display:flex;justify-content:space-between;align-items:center}
-.dot{width:12px;height:12px;border-radius:50%;background:#00e676;display:inline-block}
+.createBox{background:#1a222c;margin:12px;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.createBox input{padding:12px;border:0;border-radius:10px;font-size:16px}
 #game{position:relative;flex:1} canvas{display:block}
 #hud{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);padding:10px;border-radius:12px;z-index:5;font-size:13px}
 #plistBox{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.65);padding:10px;border-radius:12px;z-index:5;font-size:13px;max-width:150px}
 #joy{position:absolute;bottom:20px;right:16px;width:130px;height:130px;background:rgba(255,255,255,.15);border-radius:50%;z-index:6}
 #stick{position:absolute;width:56px;height:56px;background:white;border-radius:50%;left:37px;top:37px}
 #exit{position:absolute;bottom:20px;left:16px;z-index:6;padding:12px 16px;border:0;border-radius:12px;background:#ff5252;color:white;font-weight:900}
-#chatBox{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:6px;width:52%;z-index:6}
-#chatBox input{flex:1;padding:10px;border-radius:10px;border:0;background:rgba(0,0,0,.7);color:white}
-#chatBox button{padding:10px 14px;border:0;border-radius:10px;background:#ffd600;font-weight:900}
 #msgs{position:absolute;left:10px;bottom:70px;z-index:6;display:flex;flex-direction:column;gap:4px}
 .msg{background:rgba(0,0,0,.65);padding:6px 10px;border-radius:10px;font-size:13px}
-.bottomnav{height:64px;background:#111;display:flex} .bottomnav button{flex:1;background:none;border:0;color:white;font-size:14px} .bottomnav button.on{color:#ffd600;font-weight:900}
 </style>
 </head>
 <body>
+
 <!-- ГЛАВНЫЙ ЭКРАН ТЕЛЕФОНА -->
-<div id="scr-home" class="screen active">
-<div id="home">
+<div id="scr-home" class="screen active"><div id="home">
 <div class="logo">ARTEM<br><span>CITY</span> 🚗</div>
-<div class="sub">Онлайн город. Выбери сервер и играй с друзьями.</div>
-<div class="nickbox">Твой ник:<br><br><input id="nick" value="Artem" placeholder="Введи ник"></div>
-<button class="bigbtn" onclick="show('scr-servers')">🎮 ВЫБРАТЬ СЕРВЕР</button>
-<button class="bigbtn blue" onclick="show('scr-players')">👥 ИГРОКИ ОНЛАЙН</button>
+<div style="opacity:.8">Баку • Бульвар • Рублёвка • Онлайн</div>
+<div class="nickbox">Твой ник:<br><br><input id="nick" value="Artem" placeholder="Напиши ник"></div>
 <button class="bigbtn green" onclick="quickPlay()">⚡ БЫСТРАЯ ИГРА</button>
-<div style="opacity:.6;font-size:13px">Онлайн сейчас: <span id="totalOnline">...</span> игроков</div>
-</div>
-</div>
+<button class="bigbtn blue" onclick="playMap('baku')">🏙️ БАКУ</button>
+<button class="bigbtn" onclick="playMap('bulvar')">🌊 БУЛЬВАР</button>
+<button class="bigbtn orange" onclick="playMap('rublevka')">🏡 РУБЛЁВКА</button>
+<button class="bigbtn purple" onclick="show('scr-servers')">🎮 СЕРВЕРА - СПИСОК</button>
+<div style="opacity:.6;font-size:13px">Онлайн: <span id="totalOnline">~12</span> игроков</div>
+</div></div>
 
 <!-- СПИСОК СЕРВЕРОВ -->
 <div id="scr-servers" class="screen">
-<div class="top"><b>📋 Список серверов</b><button onclick="show('scr-home')" style="background:#333;color:white;border:0;padding:8px 12px;border-radius:10px">✕</button></div>
+<div class="top"><b>🎮 Сервера</b><button onclick="show('scr-home')" style="background:#333;color:white;border:0;padding:8px 12px;border-radius:10px">✕ Главная</button></div>
+<div class="createBox">
+<b>➕ Создать свой сервер</b>
+<input id="srvName" placeholder="Имя сервера, напр. Сервер Артема">
+<input id="srvCode" placeholder="Код сервера, напр. artem123">
+<input id="srvMap" placeholder="Карта: Баку / Бульвар / Рублёвка" value="Баку">
+<button class="bigbtn green" onclick="createServer()">СОЗДАТЬ СЕРВЕР</button>
+<b>🔑 Зайти по коду</b>
+<input id="joinCode" placeholder="Введи код сервера друга">
+<button class="bigbtn blue" onclick="joinByCode()">ЗАЙТИ ПО КОДУ</button>
+</div>
 <div class="list" id="serverList"></div>
-<div class="bottomnav"><button onclick="show('scr-home')">🏠 Главная</button><button class="on" onclick="show('scr-servers')">🎮 Сервера</button><button onclick="show('scr-players')">👥 Игроки</button></div>
 </div>
 
-<!-- ИГРОКИ НА СЕРВЕРЕ -->
+<!-- ИГРОКИ -->
 <div id="scr-players" class="screen">
-<div class="top"><b>👥 Игроки — <span id="curServerName">Artem City 1</span></b><button onclick="show('scr-servers')" style="background:#333;color:white;border:0;padding:8px 12px;border-radius:10px">← Сервера</button></div>
-<div class="list" id="playerList"><div style="opacity:.7">Пока никого нет. Будь первым на сервере!</div></div>
-<button class="bigbtn" style="margin:12px auto" onclick="joinServer(selectedServer)">▶ ИГРАТЬ С НИМИ</button>
-<div class="bottomnav"><button onclick="show('scr-home')">🏠 Главная</button><button onclick="show('scr-servers')">🎮 Сервера</button><button class="on">👥 Игроки</button></div>
+<div class="top"><b>👥 <span id="curServerName">Сервер</span></b><button onclick="show('scr-servers')" style="background:#333;color:white;border:0;padding:8px 12px;border-radius:10px">← Сервера</button></div>
+<div class="list" id="playerList"></div>
+<button class="bigbtn" style="margin:12px auto" onclick="joinServer(selectedServer, selectedMap)">▶ ИГРАТЬ С НИМИ</button>
 </div>
 
 <!-- ИГРА -->
-<div id="scr-game" class="screen">
-<div id="game"><canvas id="cv"></canvas>
-<div id="hud">Сервер: <b id="roomShow"></b><br>Скорость: <b id="spd">0</b> км/ч</div>
+<div id="scr-game" class="screen"><div id="game"><canvas id="cv"></canvas>
+<div id="hud">🗺️ <b id="roomShow"></b><br>Скорость: <b id="spd">0</b> км/ч<br>Код: <b id="codeShow"></b></div>
 <div id="plistBox"><b>В игре:</b><div id="plist"></div></div>
 <div id="msgs"></div>
-<div id="chatBox"><input id="chatIn" placeholder="Чат..."><button onclick="sendChat()">➤</button></div>
 <button id="exit" onclick="location.reload()">⬅ ВЫЙТИ</button>
 <div id="joy"><div id="stick"></div></div>
-</div>
-</div>
+</div></div>
 
 <script>
 let SERVERS=[
-{id:'artem1',name:'Artem City 1',desc:'Основной сервер • Город • Без правил',img:'🏙️',ping:'12 ms'},
-{id:'artem2',name:'Artem City 2',desc:'Дрифт и гонки',img:'🏁',ping:'24 ms'},
-{id:'artem3',name:'Artem City 3',desc:'Новички • Спокойная игра',img:'🌴',ping:'18 ms'},
+{id:'baku1',name:'Баку | Сервер Артема',map:'baku',code:'artem123',img:'🏙️'},
+{id:'bulvar1',name:'Бульвар | Каспий',map:'bulvar',code:'bulvar1',img:'🌊'},
+{id:'rublevka1',name:'Рублёвка | Деревня',map:'rublevka',code:'rub1',img:'🏡'},
+{id:'baku2',name:'Баку | Ночной город',map:'baku',code:'baku2',img:'🌃'},
 ];
-let selectedServer='artem1', nick='Artem', peer, myId, hostId, conns=[], players={}, keys={}, me={x:1500,y:1500,angle:0,speed:0}, joy={x:0,y:0,active:false}, isHost=false;
-let houses=[]; for(let i=0;i<70;i++) houses.push({x:Math.random()*2800+100,y:Math.random()*2800+100,w:80+Math.random()*90,h:80+Math.random()*90,c:['#8d6e63','#78909c','#a1887f','#90a4ae'][i%4]});
-let colors=['#ffd600','#ff5252','#2196f3','#00e676','#ff9800','#e040fb'];
-let myColor=colors[Math.floor(Math.random()*colors.length)];
-
-function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); renderServers(); }
+let selectedServer='baku1', selectedMap='baku', selectedCode='artem123', nick='Artem';
+let peer,myId,hostId,conns=[],players={},keys={},me={x:1500,y:1500,angle:0,speed:0},joy={x:0,y:0,active:false},isHost=false,currentMap='baku';
+let houses=[]; for(let i=0;i<60;i++) houses.push({x:Math.random()*2800+100,y:Math.random()*2800+100,w:80+Math.random()*90,h:80+Math.random()*90});
+let colors=['#ffd600','#ff5252','#2196f3','#00e676','#ff9800','#e040fb']; let myColor=colors[0];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');renderServers();}
 function renderServers(){
  let el=document.getElementById('serverList'); el.innerHTML='';
  SERVERS.forEach(s=>{
-   let count = s.id===selectedServer ? Object.keys(players).length : Math.floor(Math.random()*3)+1;
-   el.innerHTML+=`<div class="card"><div style="font-size:38px">${s.img}</div><div class="t"><b>${s.name}</b><div>${s.desc}</div><div>🟢 ${count} онлайн • Пинг ${s.ping}</div></div><button class="join" onclick="openServer('${s.id}')">Играть</button></div>`;
+  let mapName=s.map==='baku'?'Баку':s.map==='bulvar'?'Бульвар':'Рублёвка';
+  el.innerHTML+=`<div class="card"><div style="font-size:38px">${s.img}</div><div class="t"><b>${s.name}</b><div>🗺️ ${mapName} • 🔑 Код: ${s.code}</div><div>🟢 ${s.id===selectedServer?Object.keys(players).length:Math.floor(Math.random()*4)+1} онлайн</div></div><button class="join" onclick="openServer('${s.id}')">Играть</button></div>`;
  });
- document.getElementById('totalOnline').innerText='~'+(SERVERS.length+Object.keys(players).length);
 }
-function openServer(id){ selectedServer=id; document.getElementById('curServerName').innerText=SERVERS.find(s=>s.id===id).name; renderPlayerList(); show('scr-players'); }
+function openServer(id){ let s=SERVERS.find(x=>x.id===id); selectedServer=s.id; selectedMap=s.map; selectedCode=s.code; document.getElementById('curServerName').innerText=s.name; renderPlayerList(); show('scr-players'); }
 function renderPlayerList(){
  let el=document.getElementById('playerList');
- if(Object.keys(players).length===0){ el.innerHTML='<div style="opacity:.7">Пока никого. Нажми ИГРАТЬ С НИМИ — и ты будешь первым, друзья увидят тебя здесь.</div>'; return; }
- el.innerHTML=Object.values(players).map(p=>`<div class="playerRow"><span><span class="dot"></span> ${p.nick}</span><span style="background:${p.color};padding:4px 10px;border-radius:8px;color:#000;font-weight:900">🚗</span></div>`).join('');
+ if(Object.keys(players).length===0){ el.innerHTML='<div style="opacity:.7">На сервере пока никого. Нажми ИГРАТЬ С НИМИ — ты будешь первым, друзья зайдут за тобой по коду <b>'+selectedCode+'</b>.</div>'; return; }
+ el.innerHTML=Object.values(players).map(p=>`<div class="card"><span>🚗</span><div class="t"><b>${p.nick}</b><div>В игре</div></div><span style="background:${p.color};padding:6px 12px;border-radius:8px;color:#000;font-weight:900">●</span></div>`).join('');
 }
-function quickPlay(){ joinServer('artem1'); }
-function joinServer(id){
- selectedServer=id||selectedServer; nick=document.getElementById('nick').value.trim()||'Player';
- show('scr-game'); document.getElementById('roomShow').innerText=SERVERS.find(s=>s.id===selectedServer).name;
+function createServer(){
+ let name=document.getElementById('srvName').value.trim()||'Сервер '+ (document.getElementById('nick').value||'Артема');
+ let code=(document.getElementById('srvCode').value.trim()||'artem'+Math.floor(Math.random()*999)).toLowerCase().replace(/[^a-z0-9]/g,'');
+ let mapTxt=document.getElementById('srvMap').value.toLowerCase();
+ let map=mapTxt.includes('буль')?'bulvar':mapTxt.includes('рубл')?'rublevka':'baku';
+ let id='srv'+Math.random().toString(36).slice(2,6);
+ SERVERS.unshift({id,name,map,code,img:map==='baku'?'🏙️':map==='bulvar'?'🌊':'🏡'});
+ alert('Сервер создан!\\nИмя: '+name+'\\nКод: '+code+'\\nСкажи друзьям код — они зайдут по коду!');
+ openServer(id);
+}
+function joinByCode(){
+ let code=document.getElementById('joinCode').value.trim().toLowerCase(); if(!code) return alert('Введи код!');
+ let s=SERVERS.find(x=>x.code===code);
+ if(!s){ // если сервера нет в списке, создаём временный по коду
+   s={id:'code-'+code,name:'Сервер по коду: '+code,map:'baku',code:code,img:'🎮'}; SERVERS.unshift(s);
+ }
+ openServer(s.id);
+}
+function quickPlay(){ playMap('baku'); }
+function playMap(map){ selectedMap=map; currentMap=map; selectedServer='solo-'+map; selectedCode='solo'; joinServer(selectedServer,map); }
+function joinServer(id,map){
+ selectedServer=id; currentMap=map||selectedMap; nick=document.getElementById('nick').value.trim()||'Player';
+ show('scr-game'); document.getElementById('roomShow').innerText=currentMap==='baku'?'Баку':currentMap==='bulvar'?'Бульвар':'Рублёвка'; document.getElementById('codeShow').innerText=selectedCode;
  hostId='artemcity-'+selectedServer+'-host'; myId='artemcity-'+selectedServer+'-'+Math.random().toString(36).slice(2,6);
  players[myId]={nick,x:me.x,y:me.y,angle:0,color:myColor,speed:0};
  peer=new Peer(myId);
  peer.on('open',()=>{ let c=peer.connect(hostId); c.on('open',()=>{conns.push(c); c.on('data',onData); c.send({type:'join',id:myId,nick,color:myColor});}); });
- peer.on('connection',c=>{ conns.push(c); c.on('open',()=>{c.on('data',onData)}); });
+ peer.on('connection',c=>{conns.push(c); c.on('open',()=>{c.on('data',onData)});});
  setTimeout(()=>{ if(conns.length===0) becomeHost(); },1800);
  let cv=document.getElementById('cv'); cv.width=innerWidth; cv.height=innerHeight;
  requestAnimationFrame(frame); setInterval(sync,80);
@@ -125,12 +141,9 @@ function onData(d){
  if(d.type==='join'){ if(!players[d.id]) players[d.id]={nick:d.nick,x:1400+Math.random()*200,y:1400+Math.random()*200,angle:0,color:d.color,speed:0}; broadcast({type:'all',players}); renderPlayerList(); }
  if(d.type==='pos'){ if(players[d.id]) Object.assign(players[d.id],{x:d.x,y:d.y,angle:d.angle,speed:d.speed}); if(isHost) broadcast({type:'pos',id:d.id,x:d.x,y:d.y,angle:d.angle,speed:d.speed}); }
  if(d.type==='all'){ players={...players,...d.players}; renderPlayerList(); }
- if(d.type==='chat'){ addMsg(d.nick+': '+d.text); }
 }
 function broadcast(d){ conns.forEach(c=>{ try{if(c.open)c.send(d)}catch(e){} }); }
 function sync(){ broadcast({type:'pos',id:myId,x:me.x,y:me.y,angle:me.angle,speed:me.speed}); if(players[myId]) Object.assign(players[myId],{x:me.x,y:me.y,angle:me.angle,speed:me.speed}); }
-function sendChat(){ let t=document.getElementById('chatIn').value.trim(); if(!t) return; addMsg(nick+': '+t); broadcast({type:'chat',nick,text:t}); document.getElementById('chatIn').value=''; }
-function addMsg(t){ let d=document.createElement('div'); d.className='msg'; d.innerText=t; document.getElementById('msgs').appendChild(d); setTimeout(()=>d.remove(),5000); }
 addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true); addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 let joyEl=document.getElementById('joy'),stick=document.getElementById('stick');
 function jm(e){ let r=joyEl.getBoundingClientRect(); let x=(e.touches?e.touches[0].clientX:e.clientX)-(r.left+65), y=(e.touches?e.touches[0].clientY:e.clientY)-(r.top+65); let l=Math.hypot(x,y); if(l>40){x=x/l*40;y=y/l*40} stick.style.left=(37+x)+'px'; stick.style.top=(37+y)+'px'; joy.x=x/40; joy.y=y/40; joy.active=true; }
@@ -140,10 +153,13 @@ function frame(){
  let ax=0,ay=0; if(keys['w']||keys['arrowup'])ay-=1; if(keys['s']||keys['arrowdown'])ay+=1; if(keys['a']||keys['arrowleft'])ax-=1; if(keys['d']||keys['arrowright'])ax+=1; if(joy.active){ax+=joy.x;ay+=joy.y}
  if(ax||ay){let l=Math.hypot(ax,ay);ax/=l;ay/=l;me.speed=Math.min(me.speed+0.6,9);me.angle=Math.atan2(ay,ax);me.x+=ax*me.speed;me.y+=ay*me.speed}else me.speed=Math.max(0,me.speed-0.35);
  me.x=Math.max(30,Math.min(2970,me.x)); me.y=Math.max(30,Math.min(2970,me.y));
- let camX=me.x-W/2,camY=me.y-H/2; ctx.fillStyle='#3a7d44';ctx.fillRect(0,0,W,H);
- ctx.fillStyle='#555';ctx.fillRect(-camX,1400-camY,3000,120);ctx.fillRect(1400-camX,-camY,120,3000);
- ctx.fillStyle='#fff';for(let i=0;i<30;i++){ctx.fillRect(i*100-camX,1455-camY,40,6);ctx.fillRect(1455-camX,i*100-camY,6,40)}
- houses.forEach(h=>{ctx.fillStyle=h.c;ctx.fillRect(h.x-camX,h.y-camY,h.w,h.h)});
+ let camX=me.x-W/2,camY=me.y-H/2;
+ // КАРТЫ
+ if(currentMap==='bulvar'){ ctx.fillStyle='#2e8b57'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#1e90ff'; ctx.fillRect(-camX,0-camY,3000,900); ctx.fillStyle='#f5deb3'; ctx.fillRect(-camX,900-camY,3000,120); ctx.fillStyle='#3a7d44'; ctx.fillRect(-camX,1020-camY,3000,2000); }
+ else if(currentMap==='rublevka'){ ctx.fillStyle='#6ab04c'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#8d6e63'; ctx.fillRect(-camX,1400-camY,3000,120); ctx.fillStyle='#a1887f'; ctx.fillRect(1400-camX,-camY,120,3000); }
+ else { ctx.fillStyle='#3a7d44'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#1e90ff'; ctx.fillRect(-camX,0-camY,3000,400); ctx.fillStyle='#555'; ctx.fillRect(-camX,1400-camY,3000,120); ctx.fillRect(1400-camX,-camY,120,3000); ctx.fillStyle='#fff'; for(let i=0;i<30;i++){ctx.fillRect(i*100-camX,1455-camY,40,6); ctx.fillRect(1455-camX,i*100-camY,6,40)} }
+ // дома / деревья
+ houses.forEach(h=>{ ctx.fillStyle=currentMap==='rublevka'?'#d7ccc8':'#78909c'; ctx.fillRect(h.x-camX,h.y-camY,h.w,h.h); });
  for(let id in players){let p=players[id];let sx=p.x-camX,sy=p.y-camY;if(sx<-100||sx>W+100||sy<-100||sy>H+100)continue;ctx.save();ctx.translate(sx,sy);ctx.rotate(p.angle+Math.PI/2);ctx.fillStyle=p.color;ctx.fillRect(-18,-32,36,64);ctx.fillStyle='#111';ctx.fillRect(-14,-18,28,14);ctx.fillStyle='#fff';ctx.fillRect(-14,8,28,8);ctx.restore();ctx.fillStyle='rgba(0,0,0,.75)';ctx.font='bold 13px Arial';let tw=ctx.measureText(p.nick).width;ctx.fillRect(sx-tw/2-6,sy-58,tw+12,20);ctx.fillStyle='white';ctx.fillText(p.nick,sx-tw/2,sy-44);}
  document.getElementById('spd').innerText=Math.round(me.speed*12); document.getElementById('plist').innerHTML=Object.values(players).map(p=>'• '+p.nick).join('<br>');
  requestAnimationFrame(frame);
